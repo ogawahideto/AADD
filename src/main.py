@@ -1,215 +1,212 @@
-"""Main orchestrator for AADD (Automated Anniversary-Driven Development)."""
+"""Makes today's app with Claude Code, checks it, and publishes it.
 
+    python src/main.py                      build, check and publish today's app
+    python src/main.py --no-publish         stop once the app has passed its checks
+    python src/main.py --date 2027-01-01 --no-publish    prepare a day in advance
+
+Running it again continues from where the last run stopped, and does nothing once the day's
+app is out. The scheduled task relies on this to retry later in the day.
+"""
+
+import argparse
+import ctypes
+import json
+import msvcrt
+import shutil
 import sys
-import logging
-from datetime import date
+import uuid
+from datetime import date, timedelta
 from pathlib import Path
 
-from config import Config, Language
+from dotenv import dotenv_values
+
+import candidates
+import checks
+import claude_cli
+import mail
+import pages
+import publish
+from notify import notify
 from utils.logger import setup_logger
-from fetchers.base_fetcher import FetcherManager
-from fetchers.wikipedia_fetcher import WikipediaFetcher
-from fetchers.wikipedia_ja_fetcher import WikipediaJaFetcher
-from fetchers.fallback_fetcher import FallbackFetcher
-from generators.claude_generator import ClaudeWebAppGenerator
-from generators.anniversary_selector import AnniversarySelector
-from publishers.file_manager import FileManager
-from publishers.index_generator import IndexGenerator
-from publishers.git_manager import GitManager
 
-# Exit codes
-EXIT_SUCCESS = 0
-EXIT_ANNIVERSARY_FETCH_FAILED = 1
-EXIT_APP_GENERATION_FAILED = 2
-EXIT_FILE_OPERATIONS_FAILED = 3
-EXIT_GIT_OPERATIONS_FAILED = 4
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / "work"
+MODEL = "opus"  # The alias follows new releases, so a retired model cannot stop the site again.
+BUILD_TOOLS = "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
+BUILD_ALLOWED = ["Bash(node ../../tools/playtest.mjs *)", "WebSearch", "WebFetch"]
+REPAIRS = 2
+KEEP_DAYS = 14
+ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
 
-# Logger will be initialized in main()
-logger = None
+logger = setup_logger(ROOT / "logs")
+
+
+class State:
+    """What has been done for one day, kept beside its work folder."""
+
+    def __init__(self, day: date):
+        self.file = WORK / f"{day}.json"
+        self.data = json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else {}
+
+    def __getitem__(self, key):
+        return self.data.get(key)
+
+    def set(self, **values):
+        self.data.update(values)
+        self.file.write_text(json.dumps(self.data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def read_token() -> str:
+    token = dotenv_values(ROOT / ".env").get("CLAUDE_CODE_OAUTH_TOKEN")
+    if not token:
+        raise claude_cli.ClaudeError(".env に CLAUDE_CODE_OAUTH_TOKEN がありません")
+    return token
+
+
+def fill(name: str, day: date) -> str:
+    text = (ROOT / "data" / name).read_text(encoding="utf-8")
+    values = {"{date}": str(day), "{date_en}": f"{day:%B} {day.day}, {day.year}",
+              "{month_day}": f"{day.month}月{day.day}日"}
+    for key, value in values.items():
+        text = text.replace(key, value)
+    return text
+
+
+def recent_apps() -> list[dict]:
+    """What the next app should not repeat, including apps prepared but not yet published."""
+    keep = ("date", "title_ja", "event_ja", "play_ja", "tags")
+    apps = {str(a["date"]): a for a in pages.published(ROOT / "docs")}
+    for file in WORK.glob("*/app/metadata.json"):
+        try:
+            meta = json.loads(file.read_text(encoding="utf-8-sig"))
+            apps.setdefault(str(meta["date"]), meta)
+        except (ValueError, KeyError, TypeError):
+            continue
+    newest = sorted(apps.values(), key=lambda a: str(a["date"]), reverse=True)[:30]
+    return [{k: a.get(k) for k in keep} for a in newest]
+
+
+def prepare(work: Path, day: date) -> None:
+    for name in ("app", "test", "shots"):
+        (work / name).mkdir(parents=True, exist_ok=True)
+    recent = [a for a in recent_apps() if a["date"] != str(day)]
+    files = {"candidates.json": candidates.fetch(day), "recent.json": recent}
+    for name, content in files.items():
+        (work / name).write_text(json.dumps(content, ensure_ascii=False, indent=1), encoding="utf-8")
+    (work / "brief.md").write_text(fill("brief.md", day), encoding="utf-8")
+
+
+def ask_author(prompt: str, work: Path, state: State, token: str) -> None:
+    """Sends a message to the Claude session that is writing the day's app."""
+    resume = bool(state["session"])
+    if not resume:
+        state.set(session=str(uuid.uuid4()))
+    result = claude_cli.run(
+        prompt, cwd=work, token=token, model=MODEL, tools=BUILD_TOOLS, allowed=BUILD_ALLOWED,
+        budget=12, timeout_min=90, session=state["session"], resume=resume)
+    logger.info("Author's report:\n%s", result.get("result"))
+
+
+def inspect(work: Path, day: date, token: str) -> list[str]:
+    """The review costs usage, so it only runs on an app that already works."""
+    problems = checks.check_files(work, str(day))
+    if (work / "app" / "index.html").is_file():
+        problems += checks.check_play(work)
+    return problems or checks.review(work, fill("review.md", day), token)
+
+
+def build(day: date, state: State) -> None:
+    """Leaves an app that has passed every check in the day's work folder."""
+    token = read_token()
+    work = WORK / str(day)
+    if not state["session"]:
+        prepare(work, day)
+        ask_author("brief.md を読み、その指示どおりに今日の1本を完成させてください。", work, state, token)
+        state.set(written=True)
+    elif not state["written"]:
+        try:
+            ask_author("途中で中断されました。brief.md を読み直し、それに沿って、続きから完成させてください。",
+                       work, state, token)
+        except claude_cli.ClaudeError as e:
+            if "No conversation found" not in str(e):
+                raise
+            state.set(session=None)  # It had stopped before it began.
+            return build(day, state)
+        state.set(written=True)
+
+    for attempt in range(REPAIRS + 1):
+        problems = inspect(work, day, token)
+        if not problems:
+            state.set(ready=True)
+            logger.info("The app for %s passed every check", day)
+            return
+        logger.warning("Check %d found problems:\n- %s", attempt + 1, "\n- ".join(problems))
+        if attempt < REPAIRS:
+            ask_author("公開前の検査で、次の問題が見つかりました。直して、もう一度自分で遊んで確かめてください。"
+                       "指摘のほうが誤りだと確認できた場合は、誤解されない書き方に変えてください。\n\n- "
+                       + "\n- ".join(problems), work, state, token)
+    raise RuntimeError("検査に合格しなかったため、公開しませんでした: " + problems[0])
+
+
+def clean_up(today: date) -> None:
+    for folder in WORK.glob("????-??-??"):
+        if folder.is_dir() and date.fromisoformat(folder.name) < today - timedelta(KEEP_DAYS):
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+def announce(day: date, state: State) -> None:
+    """Emails the owner a link that opens X with today's post already written."""
+    app = WORK / str(day) / "app"
+    meta = json.loads((app / "metadata.json").read_text(encoding="utf-8-sig"))
+    live = mail.wait_until_live(state["url"])
+    state.set(mailed=mail.send(mail.published_message(meta, state["url"], app / "thumb.jpg", live)))
+
+
+def run(day: date, may_publish: bool) -> None:
+    state = State(day)
+    if state["published"]:
+        logger.info("The app for %s is already published", day)
+        if not state["mailed"]:
+            announce(day, state)
+        return
+    if not state["ready"]:
+        build(day, state)
+    if not may_publish:
+        logger.info("Ready but not published: %s", WORK / str(day) / "app" / "index.html")
+        return
+    url = publish.publish(ROOT, WORK / str(day) / "app", day)
+    state.set(published=True, url=url)
+    announce(day, state)
+    clean_up(day)
 
 
 def main() -> int:
-    """Main entry point for AADD.
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", type=date.fromisoformat, default=date.today())
+    parser.add_argument("--no-publish", action="store_true")
+    args = parser.parse_args()
+    if args.date > date.today() and not args.no_publish:
+        parser.error("a future date needs --no-publish")
 
-    Returns:
-        Exit code (0 for success, non-zero for failure)
-    """
-    global logger
-
-    # Load configuration
-    try:
-        config = Config.load()
-        config.ensure_directories()
-    except Exception as e:
-        print(f"ERROR: Failed to load configuration: {e}")
-        print("Please ensure .env file exists and contains required settings.")
-        return EXIT_ANNIVERSARY_FETCH_FAILED
-
-    # Set up logging
-    logger = setup_logger(config.LOGS_DIR)
-
-    logger.info("=" * 60)
-    logger.info("AADD Daily Run Starting")
-    logger.info("=" * 60)
-
-    try:
-        target_date = date.today()
-        file_manager = FileManager(config.DOCS_DIR)
-        generator = ClaudeWebAppGenerator(config)
-        selector = AnniversarySelector(config)
-
-        # Generate Japanese app
-        logger.info("=" * 60)
-        logger.info("Generating Japanese App")
-        logger.info("=" * 60)
-        ja_anniversary = generate_language_app(
-            config, generator, selector, file_manager, target_date, Language.JAPANESE
-        )
-
-        # Generate English app
-        logger.info("=" * 60)
-        logger.info("Generating English App")
-        logger.info("=" * 60)
-        en_anniversary = generate_language_app(
-            config, generator, selector, file_manager, target_date, Language.ENGLISH
-        )
-
-        # Step 5: Update index pages
-        logger.info("=" * 60)
-        logger.info("Updating index pages...")
-        logger.info("=" * 60)
+    WORK.mkdir(exist_ok=True)
+    with open(WORK / "lock", "w") as lock:
         try:
-            apps_ja = file_manager.get_all_apps(Language.JAPANESE)
-            apps_en = file_manager.get_all_apps(Language.ENGLISH)
-            index_generator = IndexGenerator(
-                config.DOCS_DIR,
-                config.DATA_DIR / "templates"
-            )
-            index_generator.update_all_indexes(apps_ja, apps_en)
-            logger.info(f"Updated indexes (ja: {len(apps_ja)}, en: {len(apps_en)})")
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            logger.info("Another run is in progress")
+            return 0
+        logger.info("=== %s ===", args.date)
+        # Windows would otherwise put a PC it woke for this back to sleep partway through.
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+        try:
+            run(args.date, not args.no_publish)
         except Exception as e:
-            logger.error(f"Failed to update indexes: {e}", exc_info=True)
-            return EXIT_FILE_OPERATIONS_FAILED
-
-        # Step 6: Git commit and push
-        logger.info("=" * 60)
-        logger.info("Committing and pushing to Git...")
-        logger.info("=" * 60)
-
-        # Check if we have any anniversary to use for commit message
-        anniversary_for_commit = ja_anniversary if ja_anniversary else en_anniversary
-        if not anniversary_for_commit:
-            logger.warning("No anniversary generated, skipping git operations")
-        else:
-            try:
-                git_manager = GitManager(config.PROJECT_ROOT, config)
-                success = git_manager.commit_and_push(anniversary_for_commit)
-                if not success:
-                    logger.error("Git operations failed")
-                    return EXIT_GIT_OPERATIONS_FAILED
-                logger.info("Git operations completed successfully")
-            except Exception as e:
-                logger.error(f"Git operations failed: {e}", exc_info=True)
-                return EXIT_GIT_OPERATIONS_FAILED
-
-        # Success!
-        logger.info("=" * 60)
-        logger.info("AADD Daily Run Completed Successfully!")
-        logger.info("=" * 60)
-        return EXIT_SUCCESS
-
-    except Exception as e:
-        logger.critical(f"Unexpected error in main: {e}", exc_info=True)
-        return EXIT_ANNIVERSARY_FETCH_FAILED
-
-
-def generate_language_app(config: Config, generator: ClaudeWebAppGenerator,
-                          selector: AnniversarySelector, file_manager: FileManager,
-                          target_date: date, language: Language):
-    """Generate app for a specific language.
-
-    Args:
-        config: Application configuration
-        generator: Claude web app generator
-        file_manager: File manager
-        target_date: Target date
-        language: Language to generate
-
-    Returns:
-        Selected anniversary (or None if failed)
-    """
-    logger.info(f"Step 1: Fetching {language.value} anniversaries...")
-    logger.info(f"Target date: {target_date.strftime('%B %d, %Y')}")
-
-    try:
-        anniversaries = fetch_anniversaries(config, target_date, language)
-        if not anniversaries:
-            logger.error(f"No {language.value} anniversaries found")
-            return None
-    except Exception as e:
-        logger.error(f"Failed to fetch {language.value} anniversaries: {e}", exc_info=True)
-        return None
-
-    logger.info(f"Step 2: Using AI to select best {language.value} anniversary...")
-    try:
-        selected = selector.select_best_anniversary(anniversaries, language)
-        logger.info(f"AI selected: {selected}")
-    except Exception as e:
-        logger.error(f"Failed to select {language.value} anniversary: {e}", exc_info=True)
-        return None
-
-    logger.info(f"Step 3: Generating {language.value} web app...")
-    try:
-        app = generator.generate_app(selected, language)
-        logger.info(f"Generated app: {app.metadata.get('app_title', 'Untitled')}")
-    except Exception as e:
-        logger.error(f"Failed to generate {language.value} app: {e}", exc_info=True)
-        return None
-
-    logger.info(f"Step 4: Saving {language.value} app files...")
-    try:
-        app_dir = file_manager.save_app(app, target_date)
-        logger.info(f"Saved {language.value} app to: {app_dir}")
-    except Exception as e:
-        logger.error(f"Failed to save {language.value} app: {e}", exc_info=True)
-        return None
-
-    return selected
-
-
-def fetch_anniversaries(config: Config, target_date: date, language: Language):
-    """Fetch anniversaries with fallback strategy for a specific language.
-
-    Args:
-        config: Application configuration
-        target_date: Date to fetch anniversaries for
-        language: Language to fetch
-
-    Returns:
-        List of Anniversary objects
-
-    Raises:
-        Exception: If all fetchers fail
-    """
-    # Create fetchers based on language
-    if language == Language.JAPANESE:
-        fetchers = [
-            WikipediaJaFetcher(),
-            FallbackFetcher(config.DATA_DIR / "fallback_anniversaries_ja.json")
-        ]
-    else:
-        fetchers = [
-            WikipediaFetcher(),
-            FallbackFetcher(config.DATA_DIR / "fallback_anniversaries_en.json")
-        ]
-
-    # Create fetcher manager
-    manager = FetcherManager(fetchers)
-
-    # Fetch anniversaries
-    return manager.fetch_anniversaries(target_date)
+            logger.error("Failed: %s", e, exc_info=True)
+            notify(f"AADD: {args.date} のアプリを公開できませんでした", str(e))
+            mail.send(mail.failed_message(str(args.date), str(e)))
+            return 1
+    return 0
 
 
 if __name__ == "__main__":
-    exit_code = main()
-    sys.exit(exit_code)
+    sys.exit(main())

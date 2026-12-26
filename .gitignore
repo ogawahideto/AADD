@@ -28,3 +28,6 @@ Thumbs.db
 
 # Claude
 .claude/
+
+# Daily work folders
+work/

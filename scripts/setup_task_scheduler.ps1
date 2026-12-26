@@ -1,82 +1,30 @@
-# PowerShell Script to Setup AADD Task Scheduler
-# Run this script as Administrator
+﻿# 毎日の自動実行を登録します。以前の AADD-DailyRun があれば置き換えます。
+# 1日3回起動しますが、その日のアプリが公開済みなら何もせずに終わります。
+# 2回目以降は、利用枠の上限や通信の失敗で止まったときの再挑戦です。
+param(
+    [datetime]$StartDate = (Get-Date).Date,
+    [string[]]$Times = @('05:00', '11:00', '17:00')
+)
+$ErrorActionPreference = 'Stop'
 
-Write-Host "================================" -ForegroundColor Cyan
-Write-Host "AADD Task Scheduler Setup" -ForegroundColor Cyan
-Write-Host "================================" -ForegroundColor Cyan
-Write-Host ""
+$root = Split-Path -Parent $PSScriptRoot
+$python = Join-Path $root 'venv\Scripts\pythonw.exe'
+if (-not (Test-Path $python)) { throw "$python がありません。READMEの手順で venv を作ってください。" }
 
-# Get the directory where this script is located
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-# Get project root (parent of scripts folder)
-$projectRoot = Split-Path -Parent $scriptDir
-
-# Task configuration
-$taskName = "AADD-DailyRun"
-$taskDescription = "Automated Anniversary-Driven Development - Daily execution"
-$batchFile = Join-Path $scriptDir "run_aadd.bat"
-$workingDir = $projectRoot
-
-# Execution time (9:00 AM every day)
-$triggerTime = "09:00"
-
-Write-Host "Task Name: $taskName" -ForegroundColor Yellow
-Write-Host "Batch File: $batchFile" -ForegroundColor Yellow
-Write-Host "Execution Time: $triggerTime daily" -ForegroundColor Yellow
-Write-Host ""
-
-# Check if batch file exists
-if (-not (Test-Path $batchFile)) {
-    Write-Host "ERROR: Batch file not found at $batchFile" -ForegroundColor Red
-    exit 1
+$task = @{
+    TaskName    = 'AADD-DailyRun'
+    Description = 'AADD: 今日のアプリを作り、検査して公開する'
+    Action      = New-ScheduledTaskAction -Execute $python -Argument 'src\main.py' -WorkingDirectory $root
+    Trigger     = $Times | ForEach-Object { New-ScheduledTaskTrigger -Daily -At ($StartDate.Date + [timespan]$_) }
+    Settings    = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable `
+        -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -WakeToRun `
+        -ExecutionTimeLimit (New-TimeSpan -Hours 5)
+    User        = "$env:USERDOMAIN\$env:USERNAME"
+    RunLevel    = 'Limited'
+    Force       = $true
 }
+try { Register-ScheduledTask @task | Out-Null }
+catch { throw "登録できませんでした。以前のタスクが管理者権限で作られている場合は、管理者として開いたPowerShellで実行してください。`n$_" }
 
-# Remove existing task if it exists
-$existingTask = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-if ($existingTask) {
-    Write-Host "Removing existing task..." -ForegroundColor Yellow
-    Unregister-ScheduledTask -TaskName $taskName -Confirm:$false
-}
-
-# Create action (run batch file)
-$action = New-ScheduledTaskAction `
-    -Execute "cmd.exe" `
-    -Argument "/c `"$batchFile`"" `
-    -WorkingDirectory $workingDir
-
-# Create trigger (daily at 9:00 AM)
-$trigger = New-ScheduledTaskTrigger -Daily -At $triggerTime
-
-# Create settings
-$settings = New-ScheduledTaskSettingsSet `
-    -AllowStartIfOnBatteries `
-    -DontStopIfGoingOnBatteries `
-    -StartWhenAvailable `
-    -RunOnlyIfNetworkAvailable `
-    -ExecutionTimeLimit (New-TimeSpan -Hours 1)
-
-# Register the task
-Write-Host "Registering scheduled task..." -ForegroundColor Green
-Register-ScheduledTask `
-    -TaskName $taskName `
-    -Description $taskDescription `
-    -Action $action `
-    -Trigger $trigger `
-    -Settings $settings `
-    -User $env:USERNAME `
-    -RunLevel Highest
-
-Write-Host ""
-Write-Host "================================" -ForegroundColor Green
-Write-Host "Task Scheduler Setup Complete!" -ForegroundColor Green
-Write-Host "================================" -ForegroundColor Green
-Write-Host ""
-Write-Host "The task '$taskName' has been created and will run daily at $triggerTime" -ForegroundColor Cyan
-Write-Host ""
-Write-Host "To view or modify the task:" -ForegroundColor Yellow
-Write-Host "  1. Open Task Scheduler (taskschd.msc)" -ForegroundColor Yellow
-Write-Host "  2. Look for '$taskName' in Task Scheduler Library" -ForegroundColor Yellow
-Write-Host ""
-Write-Host "To test the task manually:" -ForegroundColor Yellow
-Write-Host "  Start-ScheduledTask -TaskName '$taskName'" -ForegroundColor Yellow
-Write-Host ""
+$info = Get-ScheduledTask -TaskName 'AADD-DailyRun' | Get-ScheduledTaskInfo
+Write-Host "登録しました。次の実行: $($info.NextRunTime)"
