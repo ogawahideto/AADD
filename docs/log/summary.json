@@ -1,0 +1,52 @@
+[
+ {
+  "date": "2026-12-27",
+  "title_ja": "飛べ、ピーター！",
+  "title_en": "Fly, Peter!",
+  "event_year": 1904,
+  "candidates": 98,
+  "facts": 8,
+  "minutes": 77,
+  "output_tokens": null,
+  "checks": 2,
+  "problems": {
+   "files": 0,
+   "play": 0,
+   "review": 0
+  },
+  "lessons": {
+   "add": 3,
+   "confirm": 0,
+   "revise": 0,
+   "retire": 0
+  },
+  "used": 0,
+  "uses": {},
+  "published": false
+ },
+ {
+  "date": "2027-01-01",
+  "title_ja": "消えた星の予言",
+  "title_en": "The Lost Star",
+  "event_year": 1801,
+  "candidates": 275,
+  "facts": 9,
+  "minutes": 18,
+  "output_tokens": null,
+  "checks": 2,
+  "problems": {
+   "files": 0,
+   "play": 2,
+   "review": 0
+  },
+  "lessons": {
+   "add": 3,
+   "confirm": 0,
+   "revise": 0,
+   "retire": 1
+  },
+  "used": 0,
+  "uses": {},
+  "published": true
+ }
+]

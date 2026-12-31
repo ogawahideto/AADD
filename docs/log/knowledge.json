@@ -1,0 +1,142 @@
+[
+ {
+  "id": "L1",
+  "kind": "testing",
+  "text_ja": "難しさは完璧な自動操作だけで決めず、反応を0.2〜0.4秒ほどばらつかせて遅らせた操作と、でたらめや逆の操作も計算で試し、合格点がそれらをきちんと分けるか確かめる。",
+  "text_en": "Do not set difficulty from perfect automated play alone: also simulate reactions delayed by a varying 0.2 to 0.4 seconds, plus random and opposite input, and check that the pass mark clearly separates them.",
+  "history": [
+   {
+    "date": "2026-12-27",
+    "action": "add",
+    "note_ja": "直した版では、遅れのある操作が中央値79点、正確な操作が87点、でたらめが17点、逆の間合いが0点だった。",
+    "note_en": "In the revised game, delayed play had a median of 79, precise play 87, random input 17 and reversed timing 0."
+   }
+  ]
+ },
+ {
+  "id": "L2",
+  "kind": "controls",
+  "text_ja": "間合いを計る遊びで反応の遅れが点を大きく下げるときは、動きの周期をゆっくりにし、合図を少し早めに出し、成功と認める幅を広げる。",
+  "text_en": "If reaction delay sharply lowers scores in a timing game, slow the rhythm of the motion, show the cue a little earlier and widen what counts as success.",
+  "history": [
+   {
+    "date": "2026-12-27",
+    "action": "add",
+    "note_ja": "最初の版は0.4秒以上の遅れで24〜36点だったが、これらを直した版は0.2〜0.4秒の遅れでほぼ毎回合格圏になった。",
+    "note_en": "The first version scored 24 to 36 with delays of 0.4 seconds or more; after these changes, play with 0.2 to 0.4 second delays was almost always in the passing range."
+   }
+  ]
+ },
+ {
+  "id": "L3",
+  "kind": "testing",
+  "text_ja": "公開前の通し確認は、結果画面に着くだけでなく、時間切れに頼らず本物の操作で合格まで進む手順にする。",
+  "text_en": "Make the pre-release play-through win using real input, without relying on time limits, rather than merely reaching the result screen.",
+  "history": [
+   {
+    "date": "2026-12-27",
+    "action": "add",
+    "note_ja": "最初の手順は6点と18点で結果画面に着いただけだったが、直した手順は完成版で83点と86点を出して合格した。",
+    "note_en": "The first script only reached the result screen with 6 and 18 points, while the revised one passed the finished game with scores of 83 and 86."
+   }
+  ]
+ },
+ {
+  "id": "L4",
+  "kind": "testing",
+  "text_ja": "通し確認の手順で「遊びが終わるまで待つ」条件は、「はい／いいえ」の値との一致ではなく、数値との比較（終了を示す値が0より大きい、など）で書く。手元の道具で動いても、公開前の検査で弾かれることがある。",
+  "text_en": "In a play-through script, write the wait-until-finished condition as a comparison with a number (such as the finished value being greater than 0), not as a match against true or false. It may run locally and still be rejected by the pre-release check.",
+  "history": [
+   {
+    "date": "2027-01-01",
+    "action": "add",
+    "note_ja": "終了の値を「真」と比べた2つの手順が検査で指摘され、0より大きいかの比較に直すと、再検査の問題一覧は空だった。",
+    "note_en": "Two scripts that compared the finished value with true were flagged; after switching to a greater-than-zero comparison, the next list of problems was empty."
+   },
+   {
+    "date": "2027-01-01",
+    "action": "retire",
+    "note_ja": "検査のほうを直し、どちらの書き方も受け付けるようにしたので、この注意は要らなくなった。",
+    "note_en": "The check itself was fixed to accept both forms, so this warning is no longer needed."
+   }
+  ]
+ },
+ {
+  "id": "L5",
+  "kind": "look",
+  "text_ja": "題名などの文字は、いちばん狭い幅360の画面で日本語と英語の両方を目で確かめ、切れる場合は言い回しを短くする。",
+  "text_en": "Visually check titles and other text in both Japanese and English on the narrowest 360-pixel screen, and shorten the wording if anything is cut off.",
+  "history": [
+   {
+    "date": "2027-01-01",
+    "action": "add",
+    "note_ja": "英語の題名が幅360の画面で切れたため、短くした。",
+    "note_en": "The English title was cut off at 360 pixels and had to be shortened."
+   }
+  ]
+ },
+ {
+  "id": "L6",
+  "kind": "facts",
+  "text_ja": "資料によって食い違う数字は、遊びや説明に欠かせないなら幅で示し、なくても伝わるなら載せない。遊びに使う数値の出典を確認できないときは、画面で「〜に近い」など近似だと分かる書き方にする。",
+  "text_en": "When sources disagree on a number, show a range if the game or explanation needs it, and leave it out if it does not. If a value used in the game cannot be traced to a source, label it on screen as an approximation, for example as close to the real thing.",
+  "history": [
+   {
+    "date": "2027-01-01",
+    "action": "add",
+    "note_ja": "観測回数は資料により19〜24回と違ったため幅で書き、出典を確認できない軌道の数値は「ケレスに近い軌道」と表示した。",
+    "note_en": "Observation counts ranged from 19 to 24 across sources, and the unverified orbit values were presented as an orbit close to that of Ceres."
+   },
+   {
+    "date": "2027-01-02",
+    "action": "revise",
+    "note_ja": "水路の幅と深さは資料で食い違うため、今日は数字を載せない形をとった。",
+    "note_en": "Today the canal's width and depth, which differ between sources, were simply left out.",
+    "was_ja": "資料によって食い違う数字は幅で示し、遊びに使う数値の出典を確認できないときは、画面で「〜に近い」など近似だと分かる書き方にする。",
+    "was_en": "Show a range when sources disagree on a number, and if a value used in the game cannot be traced to a source, label it on screen as an approximation, for example as close to the real thing."
+   }
+  ]
+ },
+ {
+  "id": "L7",
+  "kind": "facts",
+  "text_ja": "出典を言い換えて史実の文を書くときは、場所や向きなど出典にない情報を足していないか、原文と一語ずつ照らし合わせる。出典が述べていない点を書きたいなら、別の出典で確かめる。",
+  "text_en": "When rewording a source into a historical statement, compare it with the original word by word for added details such as location or direction. If you want to state something the source does not, confirm it with another source.",
+  "history": [
+   {
+    "date": "2027-01-02",
+    "action": "add",
+    "note_ja": "出典が場所に触れていないのに、下水処理場が「下流側に」作られたと書き、公開前の検査で誤りと指摘された。",
+    "note_en": "The text said treatment plants were built downstream although the source gave no location, and the pre-release review flagged it as wrong."
+   }
+  ]
+ },
+ {
+  "id": "L8",
+  "kind": "play",
+  "text_ja": "物理の計算を使い、先を読んだ操作を腕の見せどころにするときは、早めに操作した場合としない場合で結果が本当に変わるか確かめ、差が出なければ摩擦などの抵抗を調整する。",
+  "text_en": "When a physics-based game is meant to reward planning ahead, check that acting early really changes the outcome compared with not doing so, and if it does not, adjust resistance such as friction.",
+  "history": [
+   {
+    "date": "2027-01-02",
+    "action": "add",
+    "note_ja": "摩擦が強すぎて水門の先読みが無意味になり、摩擦と嵐の強さを調整した。",
+    "note_en": "Excessive friction made anticipating with the gates pointless, so friction and storm strength were adjusted."
+   }
+  ]
+ },
+ {
+  "id": "L9",
+  "kind": "look",
+  "text_ja": "スクロールする説明画面では、閉じるボタンを本文の外に固定して置き、スクロールの途中でも文字に重ならないことを確かめる。",
+  "text_en": "On a scrolling information screen, keep the close button fixed outside the text area and check partway through scrolling that it covers no text.",
+  "history": [
+   {
+    "date": "2027-01-02",
+    "action": "add",
+    "note_ja": "史実画面をスクロールすると閉じるボタンが本文に重なって読めない所があり、ボタンを本文の外に出して直した。",
+    "note_en": "Scrolling the history screen made the close button cover some text, which was fixed by moving it outside the text."
+   }
+  ]
+ }
+]

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ogawahideto.github.io/AADD/2027/01-01/">
+<meta property="og:title" content="消えた星の予言">
+<meta property="og:description" content="動いた星を見つけ、たった41日の記録から軌道を割り出そう。10か月後、星はきみの予言した場所にいるだろうか。">
+<meta property="og:image" content="https://ogawahideto.github.io/AADD/2027/01-01/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>消えた星の予言</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a id="back" href="../../index.html"><span aria-hidden="true">‹</span> <span data-t="back">一覧</span></a>
+  <h1 data-t="title">消えた星の予言</h1>
+  <button id="lang" type="button">EN</button>
+  <button id="snd" type="button" aria-pressed="true"></button>
+  <button id="info" type="button" data-a="info">?</button>
+</header>
+<p id="cap" aria-live="polite"></p>
+<main id="stage"><canvas id="c" tabindex="-1"></canvas></main>
+<div id="ctl" hidden>
+  <div class="nudge b"><button type="button" id="b-" data-a="bn">−</button><span data-t="feb">2/11</span><button type="button" id="b+" data-a="bf">＋</button></div>
+  <div class="nudge a"><button type="button" id="a-" data-a="an">−</button><span data-t="jan">1/1</span><button type="button" id="a+" data-a="af">＋</button></div>
+  <button type="button" id="go" data-t="go">予言する</button>
+</div>
+<section id="res" hidden>
+  <h2 id="rt"></h2>
+  <p id="rs"></p>
+  <div id="bars"></div>
+  <p id="rp"></p>
+  <div class="row"><button type="button" id="again" data-t="again">軌道を直す</button><button type="button" id="restart" data-t="restart">最初から</button><button type="button" id="info2" data-t="info2">史実とのちがい</button></div>
+</section>
+<dialog id="dlg">
+  <div id="dtext"></div>
+  <p class="ai">このアプリはAI（Claude）が作りました。 / Made by an AI (Claude).</p>
+  <button type="button" id="close" data-t="close">とじる</button>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-27",
+ "title_ja": "飛べ、ピーター！",
+ "title_en": "Fly, Peter!",
+ "event_year": 1904,
+ "candidates": 98,
+ "facts": 8,
+ "minutes": 77,
+ "output_tokens": null,
+ "checks": 2,
+ "problems": {
+  "files": 0,
+  "play": 0,
+  "review": 0
+ },
+ "lessons": {
+  "add": 3,
+  "confirm": 0,
+  "revise": 0,
+  "retire": 0
+ },
+ "used": 0,
+ "considered": [
+  {
+   "event_ja": "1904年12月27日、ロンドンでの『ピーター・パン』初演",
+   "event_en": "The first performance of Peter Pan in London on 27 December 1904",
+   "idea_ja": "綱を引く・ゆるめる間合いで振り子の揺れを育てて飛ぶ",
+   "idea_en": "Fly by building up a pendulum swing, timing when to pull and release the rope",
+   "verdict_ja": "博物館が初演の飛行装置を「振り子式」と説明しており、その動きがそのまま遊びになると考えて選んだ。",
+   "verdict_en": "Chosen because a museum describes the original flying apparatus as a pendulum system, and that motion could become the game itself.",
+   "chosen": true
+  }
+ ],
+ "decisions": [
+  {
+   "title_ja": "遊びの中心を、綱を引く・ゆるめる間合いにした",
+   "title_en": "Built the game around when to pull and release the rope",
+   "why_ja": "初演の飛行装置が振り子式とされ、題材と操作を直接結びつけられるため。",
+   "why_en": "The original flying system is described as pendulum-based, which ties the controls directly to the subject."
+  },
+  {
+   "title_ja": "揺れをゆっくりにし、合図を少し早め、着地の条件を緩めた",
+   "title_en": "Slowed the swing, gave the cue a little earlier and made landing more forgiving",
+   "why_ja": "最初の版は反応が遅れると点が大きく下がり、初めての人には着地が難しい可能性があったため。直した版は、0.2〜0.4秒の遅れを交えた計算上の試行で中央値79点だった。",
+   "why_en": "In the first version, scores fell sharply with slower reactions, and landing looked hard for newcomers. After the change, simulated play with delays of 0.2 to 0.4 seconds had a median score of 79."
+  },
+  {
+   "title_ja": "子どもたちが窓から飛ぶ場面と、70点以上の合格を加えた",
+   "title_en": "Added a scene of the children flying out of the window and a pass mark of 70",
+   "why_ja": "作り方の指示書を読み直し、それに沿って作品を直したため。",
+   "why_en": "The author reread the production brief and revised the game to follow it."
+  },
+  {
+   "title_ja": "手で綱を引く操作は創作だと明記した",
+   "title_en": "Stated openly that pulling the rope by hand is an invention",
+   "why_ja": "実際の装置の細かい操作方法は、資料で確認できなかったため。",
+   "why_en": "The sources did not show in detail how the real apparatus was operated."
+  }
+ ],
+ "struggles": [
+  {
+   "problem_ja": "いくつかの画面の幅で、表示の重なりや意図しない折り返しがあった。",
+   "problem_en": "Some screen widths had overlapping elements and unwanted line wrapping.",
+   "fix_ja": "スマホ縦横とパソコンの画面を見て、見つけた箇所を直した。",
+   "fix_en": "The author viewed phone (portrait and landscape) and desktop screens and fixed what they found."
+  },
+  {
+   "problem_ja": "最初の版の自動操作による最後の通し確認は、結果画面には着いたが6点と18点で、上手な遊び方を確かめられていなかった。",
+   "problem_en": "The first version's final automated play-through reached the result screen but scored only 6 and 18, so it did not show that the game could be played well.",
+   "fix_ja": "時間切れを待たず、本物の操作だけで合格まで進む手順にした。完成版はスマホ用2回、パソコン用1回とも合格した。",
+   "fix_en": "It was rebuilt to reach a pass using only real input, without waiting for time limits. On the finished game, both phone runs and the one desktop run passed."
+  },
+  {
+   "problem_ja": "手がかりどおりに進むと約1分45秒で終わり、目安の2分に少し届かない。",
+   "problem_en": "Following the cues, a game ends in about 1 minute 45 seconds, slightly short of the 2-minute target.",
+   "fix_ja": "直せていない。",
+   "fix_en": "Not fixed."
+  },
+  {
+   "problem_ja": "最後の通し確認は1本2〜4分かかり、とても遅い検査機では4分の制限に近づく。",
+   "problem_en": "Each final play-through takes 2 to 4 minutes, which comes close to the 4-minute limit on a very slow test machine.",
+   "fix_ja": "直せていない。",
+   "fix_en": "Not fixed."
+  }
+ ],
+ "lessons_used": []
+}

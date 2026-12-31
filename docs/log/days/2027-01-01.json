@@ -1,0 +1,87 @@
+{
+ "date": "2027-01-01",
+ "title_ja": "消えた星の予言",
+ "title_en": "The Lost Star",
+ "event_year": 1801,
+ "candidates": 275,
+ "facts": 9,
+ "minutes": 18,
+ "output_tokens": null,
+ "checks": 2,
+ "problems": {
+  "files": 0,
+  "play": 2,
+  "review": 0
+ },
+ "lessons": {
+  "add": 3,
+  "confirm": 0,
+  "revise": 0,
+  "retire": 1
+ },
+ "used": 0,
+ "considered": [
+  {
+   "event_ja": "1801年1月1日、ピアッツィが小惑星ケレスを発見した。",
+   "event_en": "On January 1, 1801, Piazzi discovered the asteroid Ceres.",
+   "idea_ja": "昨夜の記録と比べて動いた星に気づき、41日分の記録から約10か月後の位置を当てる。",
+   "idea_en": "Spot the star that moved since last night's record, then use 41 days of observations to predict where it will be about 10 months later.",
+   "verdict_ja": "発見と予言の難しさを、そのまま操作にできるため選んだ。",
+   "verdict_en": "Chosen because the challenges of the discovery and the prediction could become the player's actions directly.",
+   "chosen": true
+  }
+ ],
+ "decisions": [
+  {
+   "title_ja": "史実の難しさを2つの操作にした",
+   "title_en": "Turned the historical challenges into two actions",
+   "why_ja": "記録の輪を星空に重ねて動いた星を探し、次に軌道を決めて位置を予言することで、発見から予言までを自分の手でたどれるためです。",
+   "why_en": "Laying a ring of records over the sky to find the moving star, then fitting an orbit to predict its position, lets players work through both the discovery and the prediction themselves."
+  },
+  {
+   "title_ja": "軌道は2つの玉で決め、その場で計算した",
+   "title_en": "Set the orbit with two beads and calculated it live",
+   "why_ja": "距離を動かして中間の観測に合わせる遊びにするためです。軌道を円と決めつけると約7°ずれます。",
+   "why_en": "Players adjust distances until the orbit matches the middle observation. Simply assuming a circle would miss by about 7 degrees."
+  },
+  {
+   "title_ja": "軌道で失敗したら、軌道だけやり直せるようにした",
+   "title_en": "Let players retry just the orbit after a miss",
+   "why_ja": "軌道が合わないと「見つからなかった」になりますが、軌道の調整から再挑戦できます。ただし観測が雑で最高評価に届かない場合は、最初からやり直しです。",
+   "why_en": "A poor orbit means the object is not found, but players can retry from the orbit step. If careless observations keep them from the top rating, they must start over."
+  },
+  {
+   "title_ja": "確かでない数字は、断定せずに示した",
+   "title_en": "Did not state uncertain figures as fact",
+   "why_ja": "観測回数は資料によって19〜24回と違うため幅で書き、出典を確認できなかった軌道の数値は画面で「ケレスに近い軌道」としました。",
+   "why_en": "Sources give anywhere from 19 to 24 observations, so a range is shown. The orbit values could not be traced to a source, so the screen calls it an orbit close to that of Ceres."
+  }
+ ],
+ "struggles": [
+  {
+   "problem_ja": "通し確認の手順で、終了を待つ条件の書き方が公開前の検査に受け付けられなかった。",
+   "problem_en": "The pre-release check rejected the way the play-through scripts waited for the game to finish.",
+   "fix_ja": "スマホ版とPC版の条件を数値の大小比較に直し、両方を最後まで遊んで最高評価になることを確かめた。",
+   "fix_en": "Both the phone and PC scripts were changed to a numeric comparison, and each was played through again to the top rating."
+  },
+  {
+   "problem_ja": "幅360の画面で、英語の題名が途中で切れた。",
+   "problem_en": "The English title was cut off on a screen 360 pixels wide.",
+   "fix_ja": "題名を短くした。",
+   "fix_en": "The title was shortened."
+  },
+  {
+   "problem_ja": "軌道合わせは2つの玉が互いに影響するため、慣れが必要。",
+   "problem_en": "Fitting the orbit takes some getting used to because the two beads affect each other.",
+   "fix_ja": "約9秒でヒントが出る。ただし人による試遊はしていない。",
+   "fix_en": "A hint appears after about 9 seconds, but no person has playtested it."
+  },
+  {
+   "problem_ja": "キーボードでの通しプレイと、音を耳で聞く確認ができていない。",
+   "problem_en": "The game has not been played through by keyboard, and the sound has not been checked by ear.",
+   "fix_ja": "未対応。キーボードは各場面の操作だけを確かめた。",
+   "fix_en": "Still open. Keyboard controls were only checked scene by scene."
+  }
+ ],
+ "lessons_used": []
+}

@@ -1,108 +1,93 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AADD - Automated Anniversary-Driven Development</title>
-    <meta name="description" content="Daily web apps celebrating historical anniversaries in Japanese and English">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .container {
-            text-align: center;
-            padding: 2rem;
-            max-width: 800px;
-        }
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-        .subtitle {
-            font-size: 1.25rem;
-            opacity: 0.9;
-            margin-bottom: 3rem;
-        }
-        .language-selector {
-            display: flex;
-            gap: 2rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        .language-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 1rem;
-            padding: 2rem;
-            min-width: 250px;
-            transition: all 0.3s;
-            cursor: pointer;
-            text-decoration: none;
-            color: white;
-            display: block;
-        }
-        .language-card:hover {
-            transform: translateY(-8px);
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.4);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-        }
-        .language-flag {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-        }
-        .language-name {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-        .language-count {
-            font-size: 1rem;
-            opacity: 0.8;
-        }
-        .footer {
-            margin-top: 4rem;
-            opacity: 0.8;
-            font-size: 0.9rem;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AADD — 今日という日で遊ぶ</title>
+<meta name="description" content="歴史の今日に起きた出来事を、触って遊べるアプリに。毎日1本。 / One playable moment from history, every day.">
+<meta property="og:title" content="歴史の今日で、遊ぶ。毎日1本。">
+<meta property="og:description" content="歴史の今日に起きた出来事を、触って遊べるアプリに。">
+<meta property="og:image" content="https://ogawahideto.github.io/AADD/2027/01-01/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<script>
+let saved; try { saved = localStorage.getItem('aadd-lang'); } catch {}
+document.documentElement.lang = saved || (navigator.language.startsWith('ja') ? 'ja' : 'en');
+</script>
+<style>
+:root{--paper:#fbfaf6;--desk:#dfe3dc;--ink:#1d2321;--soft:#5c6763;--red:#c8321f;--line:#c6cdc5;
+  --mincho:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;
+  --gothic:"Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#252b29;--desk:#161a19;--ink:#edf0ea;--soft:#a5b0ab;--red:#ff7a63;--line:#3b4441}}
+*{box-sizing:border-box;margin:0}
+html[lang=ja] body [lang=en],html[lang=en] body [lang=ja]{display:none}
+body{background:var(--desk);color:var(--ink);font:16px/1.65 var(--gothic);padding:0 20px 64px}
+body>*{max-width:1080px;margin-inline:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0}
+h1{font:600 1.05rem/1.4 var(--gothic)}
+#lang{font:inherit;color:inherit;background:none;border:1px solid var(--soft);border-radius:4px;padding:8px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+#lang span{display:inline}
+html[lang=ja] #lang .to-ja,html[lang=en] #lang .to-en{display:none}
+.today{display:grid;grid-template-columns:minmax(200px,280px) 1fr;background:var(--paper);text-decoration:none;border-top:10px solid var(--red);box-shadow:0 1px 0 var(--line),0 5px 0 -1px var(--paper),0 6px 0 -1px var(--line)}
+.leaf{padding:24px 16px;text-align:center;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;font-family:var(--mincho)}
+.leaf .day{font-size:clamp(6.5rem,17vw,10.5rem);line-height:1;color:var(--red);font-weight:600;font-variant-numeric:lining-nums}
+.leaf .month,.leaf .ago{font-size:1.15rem}
+.today img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block}
+.today .words{padding:20px 24px 26px}
+.today h2{font:600 clamp(1.5rem,3.6vw,2.2rem)/1.3 var(--mincho);text-wrap:balance}
+.today p{margin-top:8px;max-width:60ch}
+.event{color:var(--soft);font-size:.92rem}
+.play{display:inline-block;margin-top:16px;background:var(--red);color:var(--paper);font-weight:700;padding:11px 26px;border-radius:4px}
+.month-name{font:600 1.35rem var(--mincho);margin:48px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--soft)}
+.days{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.days a{display:block;height:100%;background:var(--paper);text-decoration:none;border-top:4px solid var(--red)}
+.days img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block}
+.days .words{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 14px 16px;align-items:start}
+.days b{font:600 2.1rem/1 var(--mincho);color:var(--red);grid-row:span 2;min-width:1.2em;text-align:center}
+.days h3{font:600 1.02rem/1.4 var(--gothic)}
+.days p{font-size:.84rem;line-height:1.5;color:var(--soft)}
+.today:hover h2,.days a:hover h3{text-decoration:underline;text-underline-offset:4px}
+footer{margin-top:56px;color:var(--soft);font-size:.88rem}
+footer p+p{margin-top:6px}
+@media(max-width:680px){body{padding-inline:14px}.today{grid-template-columns:1fr}.leaf{border-right:0;border-bottom:1px solid var(--line);padding:14px}.leaf .day{font-size:6rem}.days{grid-template-columns:1fr}.days a{display:grid;grid-template-columns:38% 1fr}.days img{height:100%;aspect-ratio:auto;min-height:110px}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>🎉 AADD</h1>
-        <p class="subtitle">Automated Anniversary-Driven Development</p>
-        <p class="subtitle">毎日、歴史的記念日を祝う自動生成Webアプリ</p>
-
-        <div class="language-selector">
-            <a href="ja/index.html" class="language-card">
-                <div class="language-flag">🇯🇵</div>
-                <div class="language-name">日本語</div>
-                <div class="language-count">17 アプリ</div>
-            </a>
-
-            <a href="en/index.html" class="language-card">
-                <div class="language-flag">🇬🇧</div>
-                <div class="language-name">English</div>
-                <div class="language-count">15 apps</div>
-            </a>
-        </div>
-
-        <div class="footer">
-            <p>AI-powered daily web apps celebrating historical anniversaries</p>
-            <p>Built with Claude API | <a href="https://github.com/ogawahideto/AADD" style="color: white;">GitHub</a></p>
-        </div>
+<header>
+  <h1><span lang="ja">歴史の今日で、遊ぶ。毎日1本。</span><span lang="en">Play a moment from history. A new one every day.</span></h1>
+  <button id="lang" type="button"><span class="to-en">English</span><span class="to-ja">日本語</span></button>
+</header>
+<main>
+<a class="today" href="2027/01-01/index.html">
+  <div class="leaf">
+    <span class="month"><span lang="ja">2027年1月</span><span lang="en">January 2027</span></span>
+    <span class="day">1</span>
+    <span class="ago"><span lang="ja">1801年のこの日</span><span lang="en">226 years ago today</span></span>
+  </div>
+  <div>
+    <img src="2027/01-01/thumb.jpg" alt="">
+    <div class="words">
+      <h2><span lang="ja">消えた星の予言</span><span lang="en">The Lost Star</span></h2>
+      <p><span lang="ja">動いた星を見つけ、たった41日の記録から軌道を割り出そう。10か月後、星はきみの予言した場所にいるだろうか。</span><span lang="en">Spot the star that moved, then work out its orbit from just 41 days of notes. Ten months later, will it be where you said?</span></p>
+      <p class="event"><span lang="ja">1801年1月1日、ジュゼッペ・ピアッツィがパレルモの天文台で、最初の小惑星となるケレスを見つけた。</span><span lang="en">On January 1, 1801, Giuseppe Piazzi discovered Ceres, the first known asteroid, at the observatory in Palermo.</span></p>
+      <span class="play"><span lang="ja">遊ぶ</span><span lang="en">Play</span></span>
     </div>
+  </div>
+</a>
+
+</main>
+<footer>
+  <p><span lang="ja">題材選びから制作、検査、公開まで、AI（Claude）が自動で行っています。史実は出典と照らしていますが、誤りが残ることもあります。</span><span lang="en">An AI (Claude) picks, builds, checks and publishes every app automatically. Facts are checked against sources, but mistakes can remain.</span></p>
+  <p><span lang="ja">以前のアプリ（2025年12月〜2026年1月）：<a href="ja/index.html">日本語版</a>・<a href="en/index.html">英語版</a></span><span lang="en">Earlier apps (Dec 2025 – Jan 2026): <a href="en/index.html">English</a>, <a href="ja/index.html">Japanese</a></span>　<a href="log/index.html"><span lang="ja">制作の記録と知見</span><span lang="en">How it learns</span></a>　<a href="https://github.com/ogawahideto/AADD">GitHub</a></p>
+</footer>
+<script>
+document.getElementById('lang').onclick = () => {
+  const l = document.documentElement.lang === 'ja' ? 'en' : 'ja';
+  document.documentElement.lang = l;
+  try { localStorage.setItem('aadd-lang', l); } catch {}
+};
+</script>
 </body>
 </html>
