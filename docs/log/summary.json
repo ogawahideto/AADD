@@ -48,5 +48,36 @@
   "used": 0,
   "uses": {},
   "published": true
+ },
+ {
+  "date": "2027-01-02",
+  "title_ja": "川を逆さに流せ",
+  "title_en": "Reverse the River",
+  "event_year": 1900,
+  "candidates": 73,
+  "facts": 12,
+  "minutes": 42,
+  "output_tokens": 266291,
+  "checks": 2,
+  "problems": {
+   "files": 0,
+   "play": 0,
+   "review": 1
+  },
+  "lessons": {
+   "add": 3,
+   "confirm": 0,
+   "revise": 1,
+   "retire": 0
+  },
+  "used": 5,
+  "uses": {
+   "L1": true,
+   "L2": true,
+   "L3": true,
+   "L5": true,
+   "L6": true
+  },
+  "published": true
  }
 ]

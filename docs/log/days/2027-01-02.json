@@ -1,0 +1,148 @@
+{
+ "date": "2027-01-02",
+ "title_ja": "川を逆さに流せ",
+ "title_en": "Reverse the River",
+ "event_year": 1900,
+ "candidates": 73,
+ "facts": 12,
+ "minutes": 42,
+ "output_tokens": 266291,
+ "checks": 2,
+ "problems": {
+  "files": 0,
+  "play": 0,
+  "review": 1
+ },
+ "lessons": {
+  "add": 3,
+  "confirm": 0,
+  "revise": 1,
+  "retire": 0
+ },
+ "used": 5,
+ "considered": [
+  {
+   "event_ja": "シカゴ川の流れを逆にする運河（1900年）",
+   "event_en": "The Chicago canal built to reverse the river (1900)",
+   "idea_ja": "水路を掘り、水が流れこむのを見て、水門を操る。",
+   "idea_en": "Dig a channel, watch the water rush in and work the gates.",
+   "verdict_ja": "掘る、流れこむ、水門を操るが一続きの手ざわりになるため採用。",
+   "verdict_en": "Chosen because digging, the inrush of water and working the gates form one continuous, hands-on experience.",
+   "chosen": true
+  },
+  {
+   "event_ja": "探査機スターダストの彗星の塵の採取（2004年）",
+   "event_en": "The Stardust probe collecting comet dust (2004)",
+   "idea_ja": "塵をそっと受け止める。",
+   "idea_en": "Gently catch the dust.",
+   "verdict_ja": "前日の題材が小惑星だったため見送り。",
+   "verdict_en": "Passed over because the previous day's subject was an asteroid.",
+   "chosen": false
+  },
+  {
+   "event_ja": "月探査機ルナ1号の打ち上げ（1959年）",
+   "event_en": "The launch of the Luna 1 moon probe (1959)",
+   "idea_ja": "打ち上げの狙いを合わせる。",
+   "idea_en": "Line up the aim of the launch.",
+   "verdict_ja": "宇宙の題材が続くため見送り。",
+   "verdict_en": "Passed over to avoid another space subject in a row.",
+   "chosen": false
+  },
+  {
+   "event_ja": "日本初の新聞写真（1904年）",
+   "event_en": "Japan's first newspaper photograph (1904)",
+   "idea_ja": "写真を網点に変える。",
+   "idea_en": "Turn a photograph into halftone dots.",
+   "verdict_ja": "上手と下手の差が出にくいため見送り。",
+   "verdict_en": "Passed over because it would be hard to tell skilled play from unskilled.",
+   "chosen": false
+  },
+  {
+   "event_ja": "箱根駅伝の2日開催（1956年）",
+   "event_en": "The Hakone Ekiden relay race held over two days (1956)",
+   "idea_ja": "走者の体力配分を考える。",
+   "idea_en": "Manage the runners' stamina.",
+   "verdict_ja": "日程の変更が操作に結びつかないため見送り。",
+   "verdict_en": "Passed over because the change of schedule did not connect to anything the player does.",
+   "chosen": false
+  }
+ ],
+ "decisions": [
+  {
+   "title_ja": "川の断面で水の流れを実際に計算した",
+   "title_en": "Actually simulated the water flow in a cross-section of the river",
+   "why_ja": "いちばん浅い所が流れる量を決めることや、水門が効くまで数秒かかることが、説明しなくても遊びの中で起きる。",
+   "why_en": "Players see for themselves, without explanation, that the shallowest spot limits the flow and that the gates take a few seconds to take effect."
+  },
+  {
+   "title_ja": "嵐の前に水門を開けて水位を下げる操作を、高得点の鍵にした",
+   "title_en": "Made lowering the water before a storm the key to a high score",
+   "why_ja": "先を読む操作で点に差がつく。これは現在の管理者も行う運用で、1900年の記録ではないとアプリ内に明記した。",
+   "why_en": "Planning ahead is what separates scores. The app states that this is a practice used by today's operators, not something recorded in 1900."
+  },
+  {
+   "title_ja": "時間切れでも、作業員が最低限の深さまで掘るようにした",
+   "title_en": "Had workers dig to a minimum depth if time runs out",
+   "why_ja": "掘りきれなかった人も行き詰まらずに先へ進める。",
+   "why_en": "Players who cannot finish digging are never stuck."
+  }
+ ],
+ "struggles": [
+  {
+   "problem_ja": "史実の説明で、下水処理場が「下流側に」作られたと書いていたが、出典は場所に触れておらず、実際はシカゴ市内と近郊にあった（公開前の検査で発見）。",
+   "problem_en": "The history screen said sewage treatment plants were built downstream, but the source gave no location and the plants are in and around Chicago (found by the pre-release review).",
+   "fix_ja": "別の出典で建設年と所在地を確かめ、「シカゴ側にでき始めたのは1920年代」という趣旨に日英とも直した。",
+   "fix_en": "Checked the construction date and locations in other sources and corrected both languages to say the Chicago side began building the plants in the 1920s."
+  },
+  {
+   "problem_ja": "水の摩擦が強すぎて、水門を先読みして操る意味がなかった。",
+   "problem_en": "Friction on the water was so strong that working the gates ahead of time made no difference.",
+   "fix_ja": "摩擦と嵐の強さを調整した。",
+   "fix_en": "Adjusted the friction and the strength of the storm."
+  },
+  {
+   "problem_ja": "水面のギザギザの揺れ、文字の重なり、雲が看板に隠れる、史実画面の閉じるボタンが本文に重なるなど、見た目の不具合があった。",
+   "problem_en": "There were visual faults, including a jagged water surface, overlapping text, clouds hidden behind a sign and a close button covering the history text.",
+   "fix_ja": "水の計算に粘りを加え、表示の位置を直し、閉じるボタンは本文の外に出した。",
+   "fix_en": "Added viscosity to the water, repositioned the display elements and moved the close button outside the text."
+  },
+  {
+   "problem_ja": "スマホでは街の建物が細長く見える。水門を閉めたままでも30点が入り、深く掘れた人には後半がやや易しい。",
+   "problem_en": "City buildings look stretched thin on phones. Leaving the gates shut still earns 30 points, and the second half is a little easy for those who dig deep.",
+   "fix_ja": "直せていない。音を耳で確かめること、実機での確認、人による試遊もしていない。",
+   "fix_en": "Not fixed. The sound has also not been checked by ear, and there has been no test on a real device or by human players."
+  }
+ ],
+ "lessons_used": [
+  {
+   "id": "L1",
+   "helped": true,
+   "note_ja": "人間らしい操作、でたらめ、逆の操作を計算で比べ、水門を固定した場合やでたらめが合格点の80点に届かないことを確かめた。",
+   "note_en": "Simulated human-like, random and opposite input, confirming that fixed gates and random play fall short of the pass mark of 80."
+  },
+  {
+   "id": "L2",
+   "helped": true,
+   "note_ja": "雨が降る7秒前に予告を出した。",
+   "note_en": "Gave a warning seven seconds before the rain."
+  },
+  {
+   "id": "L3",
+   "helped": true,
+   "note_ja": "本物の操作で合格まで進めることを確かめた。",
+   "note_en": "Confirmed that the game can be passed using real input."
+  },
+  {
+   "id": "L5",
+   "helped": true,
+   "note_ja": "幅360の画面で日本語と英語を目で確かめた。",
+   "note_en": "Visually checked Japanese and English on a 360-pixel screen."
+  },
+  {
+   "id": "L6",
+   "helped": true,
+   "note_ja": "水路の幅と深さは資料で食い違うため、数字を載せなかった。",
+   "note_en": "Left out the canal's width and depth because sources disagree."
+  }
+ ]
+}

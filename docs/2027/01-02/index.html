@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ogawahideto.github.io/AADD/2027/01-02/">
+<meta property="og:title" content="川を逆さに流せ">
+<meta property="og:description" content="湖へ下水を流しこむシカゴ川。指で水路を掘り、土手を切り、水門をあやつって、川の向きをまるごと変えよう。">
+<meta property="og:image" content="https://ogawahideto.github.io/AADD/2027/01-02/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>川を逆さに流せ / Reverse the River</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="Chicago River, side view"></canvas>
+
+<header id="top">
+  <a id="back" href="../../index.html" data-t="back">‹ 一覧</a>
+  <span class="grow"></span>
+  <button id="info" type="button" data-t="info">史実</button>
+  <button id="lang" type="button">EN</button>
+  <button id="snd" type="button" aria-pressed="true">♪</button>
+</header>
+
+<p id="sign" role="status" aria-live="polite" hidden></p>
+
+<div id="stats" hidden>
+  <span><i data-t="kept"></i><b id="keptV">–</b></span>
+  <span><i data-t="ships"></i><b id="shipV">0/3</b></span>
+  <span><i data-t="storm"></i><b id="stormV">0/3</b></span>
+</div>
+
+<section id="intro">
+  <h1 data-t="title"></h1>
+  <p data-t="lead"></p>
+  <button id="start" class="go" type="button" data-t="start"></button>
+</section>
+
+<section id="digp" class="plate" hidden>
+  <div class="row"><span data-t="sill"></span><b id="sillV"></b></div>
+  <div id="sillbar"><i id="sillfill"></i><u id="tick1"></u><u id="tick2"></u></div>
+  <div id="ticks"><span id="tl1" data-t="tick1"></span><span id="tl2" data-t="tick2"></span></div>
+  <div class="row time"><span data-t="time"></span><div id="timebar"><i id="timefill"></i></div></div>
+  <button id="breach" class="go" type="button" disabled data-t="breach"></button>
+</section>
+
+<section id="gatep" class="plate" hidden>
+  <div id="gauge" aria-hidden="true">
+    <span class="z fast" data-t="zfast"></span><span class="z ok" data-t="zok"></span><span class="z bad" data-t="zbad"></span>
+    <i id="needle"></i>
+  </div>
+  <div id="slider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <i id="sfill"></i><span class="sl l" data-t="gopen"></span><span class="sl r" data-t="gshut"></span><b id="knob"><em></em></b>
+  </div>
+</section>
+
+<section id="result" class="sheet" hidden>
+  <h2 id="rh"></h2>
+  <div id="rs"></div>
+  <p id="radv"></p>
+  <p id="rwhy" data-t="why"></p>
+  <div class="btns"><button id="again" class="go" type="button" data-t="again"></button><button id="more" type="button" data-t="info2"></button></div>
+</section>
+
+<section id="about" class="sheet" hidden>
+  <button id="close" type="button" aria-label="Close">×</button>
+  <div id="aboutBody"></div>
+  <p class="ai" data-t="ai"></p>
+</section>
+<script src="app.js"></script>
+</body>
+</html>
